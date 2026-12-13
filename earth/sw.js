@@ -47,7 +47,7 @@
   });
 })();
 /* RL_FRESH_END */
-const C='escgsatqb-v24'; // 2026-12-13：安裝圖示換新（署名放大、主圖大小統一）
+const C='escgsatqb-v25'; // 2026-12-13：學測地科自寫解析 68/70 題
 const A=['index.html','manifest.json','ridgeline-ui.css','favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','icon.svg','rl-mark-denali-navy.png','rl-mark-denali-white.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))))});

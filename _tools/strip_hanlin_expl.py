@@ -19,7 +19,8 @@ APPS = ['biology', 'earth', 'advanced-bio']
 def _self_written():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from apply_fenke_expl import done_ids
-    return {'advanced-bio': done_ids()}
+    from apply_gsat_expl import done_ids as gsat_done_ids   # 2026-12-13 學測生物／地科自寫解析（帳本 _tools/gsat_expl）
+    return {'advanced-bio': done_ids(), 'biology': gsat_done_ids('biology'), 'earth': gsat_done_ids('earth')}
 SELF_WRITTEN = _self_written()
 SOURCE = {
     'biology': '大學入學考試中心 學測自然考科 官方公開試題（111–115）',
