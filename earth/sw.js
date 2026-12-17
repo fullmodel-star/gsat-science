@@ -47,8 +47,8 @@
   });
 })();
 /* RL_FRESH_END */
-const C='escgsatqb-v25'; // 2026-12-13：學測地科自寫解析 68/70 題
+const C='escgsatqb-v26'; // 2026-12-18：離線檔清理只刪自己的舊版；除錯。上一版 v25＝ 2026-12-13：學測地科自寫解析 68/70 題
 const A=['index.html','manifest.json','ridgeline-ui.css','favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','icon.svg','rl-mark-denali-navy.png','rl-mark-denali-white.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('escgsatqb-')&&x!==C).map(x=>caches.delete(x)))))});
 self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

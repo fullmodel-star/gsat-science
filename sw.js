@@ -47,9 +47,9 @@
   });
 })();
 /* RL_FRESH_END */
-const C='natscihub-v36'; // 2026-12-13：頁尾說明改為學測生物／地科也附自寫解析
+const C='natscihub-v37'; // 2026-12-18：離線檔清理只刪自己的舊版；除錯。上一版 v36＝ 2026-12-13：頁尾說明改為學測生物／地科也附自寫解析
 const A=['index.html','manifest.json','ridgeline-ui.css','favicon.svg','icon-192.png','icon-512.png','icon.svg','rl-mark-denali-white.png','rl-mark-denali-navy.png','vendor/round-ui/gs-round.woff2','vendor/fluent-3d/dna.png','vendor/fluent-3d/globe.png','vendor/fluent-3d/microscope.png','vendor/fluent-3d/test_tube.png','vendor/fluent-3d/sparkles.png','vendor/fluent-3d/rocket.png','vendor/fluent-3d/check.png','vendor/fluent-3d/target.png','vendor/fluent-3d/memo.png','vendor/fluent-3d/calendar.png','vendor/fluent-3d/books.png','vendor/fluent-3d/bulb.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('natscihub-')&&x!==C).map(x=>caches.delete(x)))))});
 self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||e.data==='skipWaiting'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting()});
