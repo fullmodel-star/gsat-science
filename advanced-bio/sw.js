@@ -1,7 +1,7 @@
 /* 2027 學測後：702 學測自然複習併入「學測衝刺本」（gsat-review.pages.dev），這裡只剩搬家頁。
    這版 service worker 的工作：取代舊版、清掉舊版快取（fenkeqb-*、本範圍內的 rl-fresh 項目），之後頁面一律先拿線上最新的。
    只刪自己的東西：同一網域（fullmodel-star.github.io／ridgeline-english.pages.dev）還有其他 App，不能整個清。 */
-const C = 'fenkeqb-v30-move';
+const C = 'fenkeqb-v31-move';
 const SHELL = ['./', './index.html', '../move.js', './manifest.json', './favicon.svg', '../rl-mark-denali-navy.png', '../rl-mark-denali-white.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => {
