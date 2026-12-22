@@ -213,8 +213,8 @@ details summary::before{content:'▸ '}details[open] summary::before{content:'�
     <p class="rl-sig-quote">今天的試煉，<br>是明天的高度。</p>
   </div>
   <p class="rl-sig-by">Ridgeline · by Lucas</p>
-  <p style="font-size:13px;line-height:1.7;color:var(--muted);max-width:640px;margin:14px auto 0">© 2026 Ridgeline · Ridgeline · by Lucas｜程式著作權屬作者；試題著作權屬大學入學考試中心；本 App 免費供個人學習使用。</p>
-  <details class="sig-disc"><summary>⚠ 使用前須知</summary><div class="sig-disc-body">⚠️ 免責聲明：本 App 之題目、解析僅供學習參考，力求正確但仍可能有誤，且不代表任何官方立場；正式考試請以大學入學考試中心公告與教材為準。</div></details>
+  <p style="font-size:13px;line-height:1.7;color:var(--muted);max-width:640px;margin:14px auto 0">© 2026 Lucas　本 App 免費提供個人複習參考使用。程式與編排版面著作權屬作者，未經同意請勿重製、散布或作商業用途。App 內的試題為第三方內容，依原權利人規定使用（出自大學入學考試中心分科測驗生物考科 111–115 學年度公開試題，試題著作權屬原機關，本 App 僅供個人複習）。</p>
+  <details class="sig-disc"><summary>⚠ 使用前須知</summary><div class="sig-disc-body">⚠️ 免責聲明：本 App 之題目、解析僅供學習參考，力求正確但仍可能有誤，且不代表任何官方立場；正式考試請以大學入學考試中心公告與教材為準。逐題解析由 AI 輔助撰寫（非官方，經另一 AI 抽查複核、未經老師審閱），請自行查證，答案以大考中心公布為準。本 App 與大學入學考試中心無隸屬或合作關係。</div></details>
 </footer>
 
 <script>
@@ -285,9 +285,9 @@ function toggleFav(id){ const i=S.fav.indexOf(id); if(i<0)S.fav.push(id); else S
 function examCountdown(){ const dt=S.settings.examDate; if(!dt)return null; return dayDiff(todayStr(),dt); }
 function diffTag(q){ return q.diff?`<span class="tag diff">${esc(q.diff)}</span>`:''; }
 const EXPL_NOTE='答案依大學入學考試中心公布。本題解析整理中。', NC_NOTE='本題解析整理中。非選擇題的參考答案與評分原則，請見大學入學考試中心公布的資料。';
-const EXPL_SRC='稜線編輯撰寫，非官方解析・答案以大考中心公布為準';
+const EXPL_SRC='AI 輔助撰寫，非官方解析，請自行查證・答案以大考中心公布為準';
 function explHtml(q){ return q.expl?`<div class="expl"><div class="expl-src">✍️ ${EXPL_SRC}</div>💡 ${esc(q.expl)}</div>`:`<div class="expl expl-note">${EXPL_NOTE}</div>`; }
-function ncHtml(q){ return q.expl?`<div class="ncref"><div class="expl-src">✍️ 稜線編輯撰寫，非官方解析・參考答案依大考中心公布的評分原則</div>${esc(q.expl)}</div>`:`<div class="ncref">${NC_NOTE}</div>`; }
+function ncHtml(q){ return q.expl?`<div class="ncref"><div class="expl-src">✍️ AI 輔助撰寫，非官方解析，請自行查證・參考答案依大考中心公布的評分原則</div>${esc(q.expl)}</div>`:`<div class="ncref">${NC_NOTE}</div>`; }
 function imgHtml(q){ return (q.imgs||[]).map(s=>`<img class="qimg" src="${s}" alt="題目圖">`).join(''); }
 function ctxHtml(q){ const g=q.gid&&GROUPS[q.gid]; if(!g)return '';
   return `<div class="passage"><div class="pg">📎 題組共用說明</div>${esc(g.ctx)}</div>${(g.imgs||[]).map(s=>`<img class="qimg" src="${s}" alt="題組圖">`).join('')}`; }
@@ -604,7 +604,7 @@ function renderNonchoice(){
        ${imgHtml(q)}
        <details><summary>參考答案與解析</summary>${ncHtml(q)}</details>
     </div>`).join('')}
-    <p style="text-align:center;color:var(--sub);font-size:.8125rem;margin-top:10px">非選擇題無法自動批改。參考答案摘自大學入學考試中心公布的評分原則，完整給分標準請見大考中心；解題思路為稜線編輯撰寫，非官方解析。</p>`;
+    <p style="text-align:center;color:var(--sub);font-size:.8125rem;margin-top:10px">非選擇題無法自動批改。參考答案摘自大學入學考試中心公布的評分原則，完整給分標準請見大考中心；解題思路為 AI 輔助撰寫，非官方解析，請自行查證。</p>`;
 }
 
 /* ---------- settings ---------- */
@@ -624,7 +624,7 @@ function renderSettings(){
         <button class="btn ghost" style="flex:0 0 auto;padding:10px 16px" onclick="resetAll()">清除</button></div>
     </div>
     <div class="card" style="font-size:.8125rem;color:var(--sub);line-height:1.8">
-      <b>關於</b><br>題目為 <b>大學入學考試中心 分科測驗 生物考科 官方公開試題（111–115）</b>。可練 ${QB.meta.usable} 題（單選＋多選，含圖表題）；另有 ${NC.length} 題混合題／非選可瀏覽。答案已對大考中心官方答案核對；逐題解析由稜線編輯自行撰寫（非官方解析），作答後顯示。僅供教學與自學練習。
+      <b>關於</b><br>題目為 <b>大學入學考試中心 分科測驗 生物考科 官方公開試題（111–115）</b>。可練 ${QB.meta.usable} 題（單選＋多選，含圖表題）；另有 ${NC.length} 題混合題／非選可瀏覽。答案已對大考中心官方答案核對；逐題解析由 AI 輔助撰寫（非官方解析，經另一 AI 抽查複核、未經老師審閱），作答後顯示，請自行查證。試題著作權屬原機關，本 App 僅供個人複習。
     </div>`;
 }
 function resetAll(){ if(confirm('確定清除所有作答與錯題紀錄？（收藏會保留）')){S.rec={};S.wrong=[];S.daily={};save();renderSettings();alert('已清除');} }
@@ -642,7 +642,7 @@ renderHome();
 </script>
 
 <script>/*WELCOME*/(function(){if(window.__wc)return;window.__wc=1;
-var CFG={ns:"fenke-qbank",emoji:"🧪",title:"分科生物題庫",theme:"#2E8C6A",tagline:"分科測驗生物・選修生物Ⅰ-Ⅳ・官方題＋官方答案＋自寫解析",
+var CFG={ns:"fenke-qbank",emoji:"🧪",title:"分科生物題庫",theme:"#2E8C6A",tagline:"分科測驗生物・選修生物Ⅰ-Ⅳ・官方題＋官方答案＋AI 輔助解析",
  steps:[["📝","整卷模擬","計時做整年分科生物題，仿真應考。"],["📚","章節練習","選修Ⅰ細胞遺傳・Ⅱ植物・Ⅲ動物・Ⅳ生態分章。"],["☑️","多選題特訓","學測多選是關鍵，單獨加強。"],["❌","錯題本","答錯自動收錄，回來重練。"],["📲","安裝到桌面","裝起來離線也能練。"]]};
 var K='wc.'+CFG.ns+'.done';
 var css='.wc-ov{position:fixed;inset:0;background:rgba(30,22,50,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px}'

@@ -1,4 +1,4 @@
-// 2026-11-13 分科生物自寫解析顯示檢查：390／320／1440 作答後解析＋「稜線編輯撰寫，非官方解析」標示、收藏清單、非選 115 參考答案、不橫向捲動、無 JS 例外。
+// 2026-11-13 分科生物自寫解析顯示檢查：390／320／1440 作答後解析＋「AI 輔助撰寫，非官方解析」標示、收藏清單、非選 115 參考答案、不橫向捲動、無 JS 例外。
 // 用法：node _tools/expl_tests.mjs [截圖資料夾]（不給就存到系統暫存資料夾）。需要 04_管理工具/09_體驗評分/node_modules 的 puppeteer-core。
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -31,7 +31,7 @@ for (const w of [390, 320, 1440]) {
   await page.evaluate(() => { const b = [...document.querySelectorAll('#v-run button')].find(x => /確認答案/.test(x.textContent)); b && b.click(); });
   await new Promise(r => setTimeout(r, 300));
   const run = await page.evaluate(() => { const e = document.querySelector('#v-run .expl'); return { has: !!e, src: e && e.querySelector('.expl-src') ? e.querySelector('.expl-src').textContent : '', note: e && e.classList.contains('expl-note'), sw: document.scrollingElement.scrollWidth, iw: innerWidth }; });
-  ok(`${w} 作答後顯示解析與「稜線編輯撰寫，非官方解析」`, run.has && (run.note || /稜線編輯撰寫，非官方解析/.test(run.src)), JSON.stringify(run));
+  ok(`${w} 作答後顯示解析與「AI 輔助撰寫，非官方解析」`, run.has && (run.note || /AI 輔助撰寫，非官方解析/.test(run.src)), JSON.stringify(run));
   ok(`${w} 作答畫面不橫向捲動`, run.sw <= run.iw, run.sw + '/' + run.iw);
   await page.evaluate(() => document.querySelector('#instFb')?.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: `${OUT}/run_${w}.png` });
@@ -46,7 +46,7 @@ for (const w of [390, 320, 1440]) {
   // 3) 非選題 115：展開參考答案與解析
   await page.evaluate(() => { ncYear = 115; go('nonchoice'); document.querySelectorAll('#v-nonchoice details').forEach(d => d.open = true); });
   await new Promise(r => setTimeout(r, 300));
-  const nc = await page.evaluate(() => { const r = [...document.querySelectorAll('#v-nonchoice .ncref')]; return { n: r.length, labeled: r.filter(x => /稜線編輯撰寫，非官方解析/.test(x.textContent)).length, ref: r.filter(x => /參考答案（大考中心公布）/.test(x.textContent)).length, sw: document.scrollingElement.scrollWidth, iw: innerWidth }; });
+  const nc = await page.evaluate(() => { const r = [...document.querySelectorAll('#v-nonchoice .ncref')]; return { n: r.length, labeled: r.filter(x => /AI 輔助撰寫，非官方解析/.test(x.textContent)).length, ref: r.filter(x => /參考答案（大考中心公布）/.test(x.textContent)).length, sw: document.scrollingElement.scrollWidth, iw: innerWidth }; });
   ok(`${w} 非選 115：12 題都有標示與官方參考答案`, nc.n === 12 && nc.labeled === 12 && nc.ref === 12, JSON.stringify(nc));
   ok(`${w} 非選頁不橫向捲動`, nc.sw <= nc.iw, nc.sw + '/' + nc.iw);
   await page.evaluate(() => { const d = document.querySelector('#v-nonchoice .ncref'); d && d.scrollIntoView({ block: 'center' }); });
