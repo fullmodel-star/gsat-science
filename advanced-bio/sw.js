@@ -47,7 +47,7 @@
   });
 })();
 /* RL_FRESH_END */
-const C='fenkeqb-v29'; // 2026-12-22：112–114 題目圖與文字改用大考中心官方原卷重裁、題目下方標出處。上一版 v28＝ 2026-12-18：離線檔清理只刪自己的舊版；除錯。上一版 v26＝ 2026-12-13：安裝圖示換新（署名放大、主圖大小統一）
+const C='fenkeqb-v30'; // 2026-12-22（v29→v30 題組附圖補白同寬）：112–114 題目圖與文字改用大考中心官方原卷重裁、題目下方標出處。上一版 v28＝ 2026-12-18：離線檔清理只刪自己的舊版；除錯。上一版 v26＝ 2026-12-13：安裝圖示換新（署名放大、主圖大小統一）
 const A=['index.html','manifest.json','ridgeline-ui.css','favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','icon.svg','rl-mark-denali-navy.png','rl-mark-denali-white.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fenkeqb-')&&x!==C).map(x=>caches.delete(x)))))});
