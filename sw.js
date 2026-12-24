@@ -1,55 +1,27 @@
-/* RL_FRESH_START — 2026-10-19 全家族「離線要有，但不能擋更新」（母版：04_管理工具\PWA新鮮度\rl_fresh_sw.js，用 apply.py 重新套用，不要在這裡手改）
-   問題：原本 fetch 對網頁本身也是 cache-first → 重整先畫舊畫面、發新版要開兩次才看得到。
-   做法：這段排在 sw.js 最前面、最先註冊 fetch：網頁／程式／樣式／資料（.html .js .mjs .css .json 與導覽）一律先拿線上最新的，
-   4 秒沒回應或離線才用快取；成功時存一份到 rl-fresh 快取，離線也有最新版可用。
-   圖片、字型、地圖圖磚等其他檔案不攔，交給原本的 handler（照舊 cache-first）。
-   攔下的請求呼叫 stopImmediatePropagation()，原本的 fetch handler 不會再處理同一個請求。 */
-(function(){
-  var FRESH = 'rl-fresh';
-  var CODE = /\.(?:html?|m?js|css|json|webmanifest)$/i;
-  function fromCache(req){
-    return caches.match(req).then(function(r){
-      if (r) return r;
-      return caches.match(req, { ignoreSearch: true }).then(function(r2){
-        if (r2 || req.mode !== 'navigate') return r2;
-        return caches.match('./').then(function(r3){ return r3 || caches.match('./index.html') || caches.match('index.html'); });
-      });
-    });
-  }
-  function fresh(e, req){
-    var net = fetch(req).then(function(res){
-      if (res && res.ok && res.type === 'basic'){
-        var copy = res.clone();
-        e.waitUntil(caches.open(FRESH).then(function(c){ return c.put(req, copy); }).catch(function(){}));
-      }
-      return res;
-    });
-    var timer = new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, 4000); });
-    return Promise.race([net.catch(function(){ return null; }), timer]).then(function(res){
-      if (res && (res.ok || res.status === 304 || res.type === 'opaqueredirect')) return res;
-      return fromCache(req).then(function(c){
-        if (c) return c;
-        return net.catch(function(){ return Response.error(); });   /* 快取也沒有：再等網路（可能只是慢） */
-      });
-    });
-  }
-  self.addEventListener('fetch', function(e){
-    var req = e.request;
-    if (req.method !== 'GET') return;
-    var url; try { url = new URL(req.url); } catch (x) { return; }
-    if (url.origin !== self.location.origin) return;
-    if (url.pathname.indexOf('/api/') === 0) return;          /* 有自己 API 的 App（Worker）交給原本邏輯 */
-    var isDoc = req.mode === 'navigate' || url.pathname.slice(-1) === '/' || CODE.test(url.pathname);
-    if (!isDoc) return;
-    if (url.pathname.slice(-6) === '/sw.js' || url.pathname === '/sw.js') return;
-    e.stopImmediatePropagation();
-    e.respondWith(fresh(e, req));
-  });
-})();
-/* RL_FRESH_END */
-const C='natscihub-v38'; // 2026-12-18：離線檔清理只刪自己的舊版；除錯。上一版 v36＝ 2026-12-13：頁尾說明改為學測生物／地科也附自寫解析
-const A=['index.html','manifest.json','ridgeline-ui.css','favicon.svg','icon-192.png','icon-512.png','icon.svg','rl-mark-denali-white.png','rl-mark-denali-navy.png','vendor/round-ui/gs-round.woff2','vendor/fluent-3d/dna.png','vendor/fluent-3d/globe.png','vendor/fluent-3d/microscope.png','vendor/fluent-3d/test_tube.png','vendor/fluent-3d/sparkles.png','vendor/fluent-3d/rocket.png','vendor/fluent-3d/check.png','vendor/fluent-3d/target.png','vendor/fluent-3d/memo.png','vendor/fluent-3d/calendar.png','vendor/fluent-3d/books.png','vendor/fluent-3d/bulb.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('natscihub-')&&x!==C).map(x=>caches.delete(x)))))});
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
-self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||e.data==='skipWaiting'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting()});
+/* 2027 學測後：702 學測自然複習併入「學測衝刺本」（gsat-review.pages.dev），這裡只剩搬家頁。
+   這版 service worker 的工作：取代舊版、清掉舊版快取（natscihub-*、本範圍內的 rl-fresh 項目），之後頁面一律先拿線上最新的。
+   只刪自己的東西：同一網域（fullmodel-star.github.io／ridgeline-english.pages.dev）還有其他 App，不能整個清。
+   安裝：搬家頁本身（./、move.js）一定要快取成功才算裝好；沒裝好就不啟用、不清舊版（舊版繼續撐離線），下次再試。圖示等另外快取，失敗不影響。
+   離線開頁一律回 ./（/index.html 在 pages.dev 會 308 轉址，轉址回應不能拿來當頁面）。 */
+const C = 'natscihub-v39-move';
+const MUST = ['./', 'move.js'];
+const OPT = ['./manifest.json', './favicon.svg', 'rl-mark-denali-navy.png', 'rl-mark-denali-white.png'];
+const SHELL = MUST.concat(OPT);
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(async c => { await c.addAll(MUST); await Promise.all(OPT.map(u => c.add(u).catch(() => {}))); })); });
+self.addEventListener('activate', e => {
+  const scope = self.registration.scope;
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k => k.startsWith('natscihub-') && k !== C).map(k => caches.delete(k)));
+    if (ks.includes('rl-fresh')) { const c = await caches.open('rl-fresh'); const reqs = await c.keys(); await Promise.all(reqs.filter(r => r.url.startsWith(scope)).map(r => c.delete(r))); }
+    await self.clients.claim();   // 舊版頁面本來就是「網頁先拿線上最新」（RL_FRESH），下次開就是搬家頁，不必強制重新載入
+  })());
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  e.respondWith(fetch(e.request).then(res => {
+    if (res && res.ok && res.type === 'basic' && SHELL.some(p => new URL(p, self.registration.scope).href === e.request.url.split('#')[0])) { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
+    return res;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match(new URL('./', self.registration.scope).href) : Response.error()))));
+});
+self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING' || (e.data && e.data.type === 'SKIP_WAITING')) self.skipWaiting(); });
